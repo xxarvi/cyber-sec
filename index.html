@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSec Quiz - Secure Knowledge Assessment</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c161f, #1a2b3a, #22394d);
+            color: #e0f7ff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(12, 20, 35, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 180, 216, 0.3);
+            position: relative;
+            min-height: 600px;
+        }
+        
+        .hacker-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 180, 216, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 180, 216, 0.05) 0%, transparent 20%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            background: rgba(9, 14, 27, 0.9);
+            padding: 25px;
+            text-align: center;
+            border-bottom: 2px solid #00b4d8;
+            position: relative;
+        }
+        
+        .hacker-icon {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2.5rem;
+            color: #00b4d8;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00b4d8, #90e0ef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+        
+        header p {
+            color: #a3b1c6;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 15px auto 0;
+            line-height: 1.6;
+        }
+        
+        .registration-container {
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .registration-box {
+            background: rgba(20, 30, 48, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            margin: 0 auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 180, 216, 0.3);
+        }
+        
+        .registration-box h2 {
+            color: #90e0ef;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #e0f7ff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            border-color: #00b4d8;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.3);
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            margin-top: 5px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .btn {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            background: linear-gradient(135deg, #0093b8, #005f8d);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .quiz-container, .results-container {
+            display: none;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 25px;
+            background: rgba(9, 14, 27, 0.7);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 10px 20px;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 10px;
+            flex: 1;
+            margin: 0 5px;
+            border: 1px solid rgba(0, 180, 216, 0.2);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #00b4d8;
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #a3b1c6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .quiz-content {
+            display: flex;
+            min-height: 500px;
+        }
+        
+        .questions-nav {
+            width: 220px;
+            background: rgba(9, 14, 27, 0.8);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 10px;
+        }
+        
+        .nav-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #90e0ef;
+            font-size: 1.2rem;
+        }
+        
+        .question-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .question-item {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .question-item:hover {
+            background: rgba(56, 73, 103, 0.7);
+            border-color: rgba(0, 180, 216, 0.5);
+        }
+        
+        .question-item.current {
+            background: rgba(0, 180, 216, 0.3);
+            border-color: #00b4d8;
+            transform: scale(1.05);
+        }
+        
+        .question-item.answered {
+            background: rgba(40, 167, 69, 0.2);
+            border-color: rgba(40, 167, 69, 0.5);
+        }
+        
+        .question-container {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .question-header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .question-header h3 {
+            font-size: 1.5rem;
+            color: #e6f7ff;
+            margin-bottom: 15px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex: 1;
+        }
+        
+        .option {
+            padding: 18px 20px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background: rgba(56, 73, 103, 0.7);
+            border-color: rgba(0, 180, 216, 0.5);
+            transform: translateY(-3px);
+        }
+        
+        .option.selected {
+            background: rgba(0, 180, 216, 0.2);
+            border-color: #00b4d8;
+        }
+        
+        .option-number {
+            background: rgba(0, 180, 216, 0.3);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #00b4d8;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #28a745, #2ecc71);
+        }
+        
+        .results-container {
+            padding: 40px 30px;
+        }
+        
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .results-header h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: #90e0ef;
+        }
+        
+        .user-info {
+            background: rgba(20, 30, 48, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 0 auto 30px;
+            max-width: 500px;
+            border: 1px solid rgba(0, 180, 216, 0.3);
+        }
+        
+        .user-info h3 {
+            color: #90e0ef;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .user-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .user-detail {
+            background: rgba(30, 41, 59, 0.7);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .user-detail label {
+            display: block;
+            color: #a3b1c6;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .user-detail span {
+            font-weight: 600;
+            color: #e0f7ff;
+        }
+        
+        .score {
+            font-size: 5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00b4d8, #90e0ef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+        
+        .score-text {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            color: #cbd5e1;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .questions-review {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 15px;
+            margin: 20px 0;
+            background: rgba(9, 14, 27, 0.5);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .review-item {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #00b4d8;
+        }
+        
+        .review-item h3 {
+            color: #e6f7ff;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .review-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .review-option {
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(45, 55, 75, 0.5);
+            display: flex;
+            align-items: center;
+        }
+        
+        .review-option.correct {
+            background: rgba(40, 167, 69, 0.2);
+            border: 1px solid rgba(40, 167, 69, 0.5);
+        }
+        
+        .review-option.incorrect {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid rgba(220, 53, 69, 0.5);
+        }
+        
+        .review-option.selected {
+            border: 2px solid #00b4d8;
+        }
+        
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(9, 14, 27, 0.5);
+            border-radius: 8px;
+            border-left: 3px solid #00b4d8;
+        }
+        
+        .explanation h4 {
+            color: #90e0ef;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .security-tips {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .tip-card {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(0, 180, 216, 0.3);
+        }
+        
+        .tip-card i {
+            font-size: 2rem;
+            color: #00b4d8;
+            margin-bottom: 15px;
+        }
+        
+        .tip-card h4 {
+            color: #90e0ef;
+            margin-bottom: 10px;
+        }
+        
+        .export-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .export-section p {
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+        
+        @media (max-width: 768px) {
+            .quiz-content {
+                flex-direction: column;
+            }
+            
+            .questions-nav {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .question-list {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .stats-container {
+                flex-wrap: wrap;
+            }
+            
+            .stat-box {
+                min-width: calc(50% - 10px);
+                margin-bottom: 10px;
+            }
+            
+            .question-header h3 {
+                font-size: 1.3rem;
+            }
+            
+            .score {
+                font-size: 4rem;
+            }
+            
+            .user-details {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .question-list {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .stat-box {
+                min-width: 100%;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+            
+            .controls {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .controls .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .registration-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hacker-bg"></div>
+        <div class="content">
+            <header>
+                <i class="fas fa-user-secret hacker-icon"></i>
+                <h1><i class="fas fa-shield-alt"></i> CyberSec Quiz</h1>
+                <p>Test your cybersecurity knowledge. Registration required to participate.</p>
+            </header>
+            
+            <!-- Registration Section -->
+            <div class="registration-container" id="registration">
+                <div class="registration-box">
+                    <h2><i class="fas fa-user-lock"></i> Quiz Registration</h2>
+                    <p style="margin-bottom: 25px; color: #cbd5e1;">Enter your details to access the cybersecurity quiz</p>
+                    
+                    <div class="input-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" placeholder="Enter your full name">
+                        <div class="error-message" id="name-error">Please enter your name</div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" placeholder="Enter your email">
+                        <div class="error-message" id="email-error">Please enter a valid email</div>
+                        <div class="error-message" id="duplicate-error">This email has already taken the quiz</div>
+                    </div>
+                    
+                    <button class="btn" id="start-btn">
+                        <i class="fas fa-lock-open"></i> Start Quiz
+                    </button>
+                    
+                    <div style="margin-top: 25px; color: #a3b1c6; font-size: 0.9rem;">
+                        <i class="fas fa-info-circle"></i> Each email can only take the quiz once
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quiz Section -->
+            <div class="quiz-container" id="quiz">
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <div class="stat-value" id="answered-count">0</div>
+                        <div class="stat-label">Answered</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="score">0</div>
+                        <div class="stat-label">Current Score</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="remaining-count">10</div>
+                        <div class="stat-label">Remaining</div>
+                    </div>
+                </div>
+                
+                <div class="quiz-content">
+                    <div class="questions-nav">
+                        <div class="nav-title">Questions</div>
+                        <div class="question-list" id="question-nav">
+                            <!-- Question navigation will be generated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="question-container">
+                        <div class="question-header">
+                            <h3 id="question">Loading question...</h3>
+                        </div>
+                        
+                        <div class="options" id="options">
+                            <!-- Options will be injected here -->
+                        </div>
+                        
+                        <div class="controls">
+                            <button id="prev-btn" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Previous</button>
+                            <button id="submit-btn" class="btn btn-submit"><i class="fas fa-paper-plane"></i> Submit Quiz</button>
+                            <button id="next-btn" class="btn">Next <i class="fas fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Results Section -->
+            <div class="results-container" id="results">
+                <div class="results-header">
+                    <h2><i class="fas fa-trophy"></i> Quiz Results</h2>
+                    <div class="score" id="final-score">0</div>
+                    <div class="score-text" id="score-text">Your cybersecurity knowledge is...</div>
+                </div>
+                
+                <div class="user-info">
+                    <h3><i class="fas fa-user"></i> Participant Information</h3>
+                    <div class="user-details">
+                        <div class="user-detail">
+                            <label>Name</label>
+                            <span id="result-name">-</span>
+                        </div>
+                        <div class="user-detail">
+                            <label>Email</label>
+                            <span id="result-email">-</span>
+                        </div>
+                        <div class="user-detail">
+                            <label>Quiz Date</label>
+                            <span id="quiz-date">-</span>
+                        </div>
+                        <div class="user-detail">
+                            <label>Completion Time</label>
+                            <span id="quiz-time">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="questions-review" id="questions-review">
+                    <!-- Questions review will be generated here -->
+                </div>
+                
+                <div class="export-section">
+                    <p><i class="fas fa-database"></i> Your results have been recorded in our secure database</p>
+                    <button id="export-btn" class="btn">
+                        <i class="fas fa-file-excel"></i> Done
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cybersecurity questions
+       const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxHSp1GL5Sw1w1CF8xiEcBmZ0dxa893iYvjyAO2qsWci92m8KlmiVlC2tlVrYDzECBkeg/exec";
+
+// Cybersecurity questions
+const questions = [
+            {
+                question: "What is the most common method used by cybercriminals to steal personal information?",
+                options: ["Malware infections", "Phishing emails", "Brute force attacks", "SQL injection"],
+                answer: 1,
+                explanation: "Phishing is the most common attack vector, accounting for over 80% of reported security incidents. Attackers use deceptive emails that appear legitimate to trick users into revealing sensitive information.",
+                
+            },
+            {
+                question: "Which of these is NOT a characteristic of a strong password?",
+                options: ["Using at least 12 characters", "Including special characters", "Using common dictionary words", "Mixing uppercase and lowercase letters"],
+                answer: 2,
+                explanation: "Using common dictionary words makes passwords vulnerable to dictionary attacks. Strong passwords should be complex and unpredictable, avoiding common words or phrases.",
+                
+            },
+            {
+                question: "What does the term 'Zero-Day Exploit' refer to?",
+                options: ["An attack that occurs at midnight", "A vulnerability unknown to the vendor", "A security patch released immediately", "A type of ransomware attack"],
+                answer: 1,
+                explanation: "A zero-day exploit targets a previously unknown vulnerability in software or hardware. Since developers have had zero days to fix it, these exploits are particularly dangerous.",
+                
+            },
+            {
+                question: "Which protocol provides secure communication over a computer network?",
+                options: ["HTTP", "FTP", "HTTPS", "SMTP"],
+                answer: 2,
+                explanation: "HTTPS (HyperText Transfer Protocol Secure) encrypts communication between web browsers and servers using TLS/SSL, protecting data from eavesdropping and tampering.",
+               
+            },
+            {
+                question: "What is the primary purpose of a VPN?",
+                options: ["To increase internet speed", "To create a private network over a public one", "To prevent malware infections", "To filter unwanted emails"],
+                answer: 1,
+                explanation: "A Virtual Private Network (VPN) creates an encrypted tunnel between your device and a remote server, protecting your data and hiding your IP address from surveillance.",
+                
+            },
+            {
+                question: "Which of these is NOT a type of malware?",
+                options: ["Ransomware", "Spyware", "Adware", "Firewall"],
+                answer: 3,
+                explanation: "A firewall is a security system that monitors and controls incoming and outgoing network traffic based on predetermined security rules. It's a defense mechanism, not malware.",
+                
+            },
+            {
+                question: "What does MFA stand for in cybersecurity?",
+                options: ["Multi-Factor Authentication", "Malware Forensic Analysis", "Managed Firewall Access", "Mobile File Authorization"],
+                answer: 0,
+                explanation: "Multi-Factor Authentication (MFA) requires users to provide two or more verification factors to gain access to a resource, significantly enhancing security.",
+                
+            },
+            {
+                question: "Which attack involves overwhelming a server with traffic to make it unavailable?",
+                options: ["Phishing", "SQL Injection", "Man-in-the-Middle", "DDoS"],
+                answer: 3,
+                explanation: "Distributed Denial of Service (DDoS) attacks flood a target with traffic from multiple sources, overwhelming its resources and making it unavailable to legitimate users.",
+                
+            },
+            {
+                question: "What is the purpose of a security patch?",
+                options: ["To add new features to software", "To fix vulnerabilities in software", "To improve software performance", "To create backups of data"],
+                answer: 1,
+                explanation: "Security patches are updates released by software vendors to fix identified vulnerabilities that could be exploited by attackers.",
+                
+            },
+            {
+                question: "Which encryption method is considered quantum-resistant?",
+                options: ["RSA", "ECC", "AES-256", "Lattice-based cryptography"],
+                answer: 3,
+                explanation: "Lattice-based cryptography is considered resistant to attacks from quantum computers, unlike traditional methods like RSA and ECC which are vulnerable.",
+                
+            },
+            {
+                question: "What does the CIA triad represent in cybersecurity?",
+                options: ["Central Intelligence Agency operations", "Confidentiality, Integrity, Availability", "Cyber Incident Analysis", "Critical Infrastructure Assessment"],
+                answer: 1,
+                explanation: "The CIA triad is a foundational security model: Confidentiality (protecting data from unauthorized access), Integrity (ensuring data accuracy), and Availability (ensuring systems are accessible).",
+               
+            },
+            {
+                question: "Which security control is considered the most effective against ransomware?",
+                options: ["Antivirus software", "Regular data backups", "Strong passwords", "Firewalls"],
+                answer: 1,
+                explanation: "Regular, offline backups are the most effective defense against ransomware. If systems are compromised, organizations can restore data without paying ransom.",
+               
+            },
+            {
+                question: "What is 'spear phishing'?",
+                options: ["Fishing with a spear", "A broad phishing campaign", "Targeted phishing against specific individuals", "A type of DDoS attack"],
+                answer: 2,
+                explanation: "Spear phishing is a highly targeted form of phishing where attackers customize messages for specific individuals or organizations to increase success rates.",
+                
+            },
+            {
+                question: "Which principle limits user access to only what's necessary for their job?",
+                options: ["Defense in Depth", "Least Privilege", "Separation of Duties", "Fail-Safe Defaults"],
+                answer: 1,
+                explanation: "The Principle of Least Privilege restricts user access rights to only what is strictly required to perform their job functions, minimizing potential damage from breaches.",
+                
+            },
+            {
+                question: "What does a SIEM system do?",
+                options: ["Manages software licenses", "Provides email security", "Aggregates and analyzes security events", "Blocks malicious websites"],
+                answer: 2,
+                explanation: "Security Information and Event Management (SIEM) systems collect, aggregate, and analyze security events from multiple sources to identify threats and anomalies.",
+              
+            }
+        ];
+  // ... keep all your other questions here exactly as before ...
+
+
+// DOM elements
+const registrationContainer = document.getElementById('registration');
+const quizContainer = document.getElementById('quiz');
+const resultsContainer = document.getElementById('results');
+const nameInput = document.getElementById('name');
+const emailInput = document.getElementById('email');
+const nameError = document.getElementById('name-error');
+const emailError = document.getElementById('email-error');
+const duplicateError = document.getElementById('duplicate-error');
+const startBtn = document.getElementById('start-btn');
+const questionEl = document.getElementById('question');
+const optionsEl = document.getElementById('options');
+const answeredCountEl = document.getElementById('answered-count');
+const scoreEl = document.getElementById('score');
+const remainingCountEl = document.getElementById('remaining-count');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const submitBtn = document.getElementById('submit-btn');
+const questionNavEl = document.getElementById('question-nav');
+const finalScoreEl = document.getElementById('final-score');
+const scoreTextEl = document.getElementById('score-text');
+const questionsReviewEl = document.getElementById('questions-review');
+const resultNameEl = document.getElementById('result-name');
+const resultEmailEl = document.getElementById('result-email');
+const quizDateEl = document.getElementById('quiz-date');
+const quizTimeEl = document.getElementById('quiz-time');
+
+let currentQuestion = 0;
+let userAnswers = new Array(questions.length).fill(null);
+let score = 0;
+let quizSubmitted = false;
+let userName = '';
+let userEmail = '';
+let startTime, endTime;
+
+// Start Quiz
+startBtn.addEventListener('click', async () => {
+  nameError.style.display = 'none';
+  emailError.style.display = 'none';
+  duplicateError.style.display = 'none';
+
+  userName = nameInput.value.trim();
+  userEmail = emailInput.value.trim();
+
+  if (!userName) { nameError.style.display = 'block'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail)) { emailError.style.display = 'block'; return; }
+
+  // TEMP: Skip Google Sheet check
+// Directly start quiz
+
+  // Start quiz
+  startTime = new Date();
+  registrationContainer.style.display = 'none';
+  quizContainer.style.display = 'block';
+  createQuestionNav();
+  loadQuestion();
+  updateStats();
+});
+
+function createQuestionNav() {
+  questionNavEl.innerHTML = '';
+  questions.forEach((_, index) => {
+    const questionItem = document.createElement('div');
+    questionItem.classList.add('question-item');
+    questionItem.textContent = index + 1;
+    questionItem.addEventListener('click', () => navigateToQuestion(index));
+    questionNavEl.appendChild(questionItem);
+  });
+}
+
+function navigateToQuestion(index) {
+  if (index >= 0 && index < questions.length && !quizSubmitted) {
+    currentQuestion = index;
+    loadQuestion();
+  }
+}
+
+function loadQuestion() {
+  const q = questions[currentQuestion];
+  questionEl.textContent = q.question;
+  optionsEl.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const optEl = document.createElement('div');
+    optEl.classList.add('option');
+    if (userAnswers[currentQuestion] === i) optEl.classList.add('selected');
+    optEl.innerHTML = `<div class="option-number">${i+1}</div><div class="option-text">${opt}</div>`;
+    optEl.addEventListener('click', () => selectOption(optEl, i));
+    optionsEl.appendChild(optEl);
+  });
+  updateNavHighlighting();
+  updateButtons();
+}
+
+function selectOption(optEl, index) {
+  if (quizSubmitted) return;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  optEl.classList.add('selected');
+  userAnswers[currentQuestion] = index;
+  updateStats();
+}
+
+function updateNavHighlighting() {
+  document.querySelectorAll('.question-item').forEach((item, i) => {
+    item.classList.remove('current', 'answered');
+    if (i === currentQuestion) item.classList.add('current');
+    if (userAnswers[i] !== null) item.classList.add('answered');
+  });
+}
+
+function updateButtons() {
+  prevBtn.disabled = currentQuestion === 0;
+  nextBtn.disabled = currentQuestion === questions.length - 1;
+}
+
+function updateStats() {
+  const answeredCount = userAnswers.filter(a => a !== null).length;
+  answeredCountEl.textContent = answeredCount;
+  remainingCountEl.textContent = questions.length - answeredCount;
+  score = userAnswers.filter((a, i) => a === questions[i].answer).length;
+  scoreEl.textContent = `${score}/${questions.length}`;
+}
+
+prevBtn.addEventListener('click', () => navigateToQuestion(currentQuestion - 1));
+nextBtn.addEventListener('click', () => navigateToQuestion(currentQuestion + 1));
+submitBtn.addEventListener('click', submitQuiz);
+
+async function submitQuiz() {
+  quizSubmitted = true;
+  quizContainer.style.display = 'none';
+  resultsContainer.style.display = 'block';
+  endTime = new Date();
+  const quizDuration = Math.floor((endTime - startTime) / 1000);
+  const minutes = Math.floor(quizDuration / 60);
+  const seconds = quizDuration % 60;
+  const percentage = Math.round((score / questions.length) * 100);
+
+  finalScoreEl.textContent = `${score}/${questions.length} (${percentage}%)`;
+  scoreTextEl.textContent =
+    percentage === 100 ? 'Perfect!' :
+    percentage >= 70 ? 'Great job!' :
+    percentage >= 50 ? 'Good effort!' : 'Needs improvement.';
+
+  resultNameEl.textContent = userName;
+  resultEmailEl.textContent = userEmail;
+  quizDateEl.textContent = endTime.toLocaleDateString();
+  quizTimeEl.textContent = `${minutes}m ${seconds}s`;
+
+  generateQuestionsReview();
+
+  // Send results to Google Sheet
+  await fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      name: userName,
+      email: userEmail,
+      date: endTime.toLocaleDateString(),
+      time: `${minutes}m ${seconds}s`,
+      score: finalScoreEl.textContent,
+      answers: userAnswers.map((a, i) => a !== null ? questions[i].options[a] : "Not answered")
+    })
+  });
+}
+
+function generateQuestionsReview() {
+  questionsReviewEl.innerHTML = '';
+  questions.forEach((q, i) => {
+    const reviewItem = document.createElement('div');
+    reviewItem.classList.add('review-item');
+    reviewItem.innerHTML = `
+      <h3>Question ${i + 1}: ${q.question}</h3>
+      <div class="review-options" id="review-options-${i}"></div>
+      <div class="explanation"><h4><i class="fas fa-lightbulb"></i> Explanation</h4><p>${q.explanation}</p></div>`;
+    const reviewOptionsEl = reviewItem.querySelector(`#review-options-${i}`);
+    q.options.forEach((opt, idx) => {
+      const optEl = document.createElement('div');
+      optEl.classList.add('review-option');
+      if (idx === q.answer) optEl.classList.add('correct');
+      if (userAnswers[i] === idx) {
+        optEl.classList.add('selected');
+        if (userAnswers[i] !== q.answer) optEl.classList.add('incorrect');
+      }
+      optEl.innerHTML = `<div class="option-number">${idx + 1}</div><div class="option-text">${opt}</div>`;
+      reviewOptionsEl.appendChild(optEl);
+    });
+    questionsReviewEl.appendChild(reviewItem);
+  });
+}
+
+    </script>
+</body>
+</html>
